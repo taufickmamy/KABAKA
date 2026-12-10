@@ -71,13 +71,21 @@ export function AuthProvider({ children }) {
   );
 
   const signOut = useCallback(async () => {
+    const accessToken = session.accessToken;
     setSession({ accessToken: null, isLoading: false, user: null });
+
     try {
-      await clearSession();
+      if (accessToken) await authService.logout(accessToken);
     } catch (error) {
-      console.error('Tsy afaka namafa ny session voatahiry:', error.message);
+      console.error('Tsy nahomby ny déconnexion tamin’ny serveur:', error.message);
+    } finally {
+      try {
+        await clearSession();
+      } catch (error) {
+        console.error('Tsy afaka namafa ny session voatahiry:', error.message);
+      }
     }
-  }, []);
+  }, [session.accessToken]);
 
   const value = useMemo(
     () => ({

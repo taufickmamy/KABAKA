@@ -11,3 +11,7 @@ export function login(credentials) {
 export function getCurrentUser(accessToken) {
   return apiRequest('/auth/me', { accessToken });
 }
+
+export function logout(accessToken) {
+  return apiRequest('/auth/logout', { method: 'POST', accessToken });
+}
