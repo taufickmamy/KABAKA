@@ -188,8 +188,31 @@ async function getCurrentUser(req, res) {
   }
 }
 
+async function logout(req, res) {
+  try {
+    await pool.query(
+      `WITH expired_tokens AS (
+         DELETE FROM revoked_access_tokens
+         WHERE expires_at <= CURRENT_TIMESTAMP
+       )
+       INSERT INTO revoked_access_tokens (token_hash, expires_at)
+       VALUES ($1, to_timestamp($2))
+       ON CONFLICT (token_hash) DO NOTHING`,
+      [req.auth.tokenHash, req.auth.tokenExpiresAt],
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: 'Déconnexion réussie.',
+    });
+  } catch (error) {
+    return sendServerError(res, error);
+  }
+}
+
 module.exports = {
   getCurrentUser,
   login,
+  logout,
   register,
 };

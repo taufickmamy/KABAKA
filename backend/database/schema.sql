@@ -16,6 +16,15 @@ CREATE TABLE users (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Revoked access tokens remain here until their original expiry time.
+CREATE TABLE revoked_access_tokens (
+    token_hash CHAR(64) PRIMARY KEY,
+    expires_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE INDEX idx_revoked_access_tokens_expiry
+ON revoked_access_tokens(expires_at);
+
 -- 2. FAMILIES
 CREATE TABLE families (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
